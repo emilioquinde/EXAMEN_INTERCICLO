@@ -1,0 +1,11 @@
+﻿import { Router } from "express";
+import * as ctrl from "../controllers/clienteController.js";
+import { createClienteRules, updateClienteRules } from "../validators/clienteValidator.js";
+import { runValidation } from "../middlewares/validate.js";
+const r = Router();
+r.get("/", ctrl.list);
+r.get("/:id", ctrl.get);
+r.post("/", createClienteRules, runValidation, ctrl.create);
+r.put("/:id", updateClienteRules, runValidation, ctrl.update);
+r.delete("/:id", ctrl.remove);
+export default r;

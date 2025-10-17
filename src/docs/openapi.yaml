@@ -1,0 +1,162 @@
+﻿openapi: 3.0.3
+info:
+  title: Sistema de Soporte Técnico - API
+  version: "1.1.0"
+servers:
+  - url: http://localhost:3000/api
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Login:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, format: password }
+    ClienteCreate:
+      type: object
+      required: [nombre, cedula, email]
+      properties:
+        nombre: { type: string }
+        cedula: { type: string }
+        email:  { type: string, format: email }
+        telefono: { type: string }
+        direccion: { type: string }
+    ClienteUpdate:
+      allOf: [{ $ref: "#/components/schemas/ClienteCreate" }]
+    TecnicoCreate:
+      type: object
+      required: [nombre, cedula, email, especialidad, password]
+      properties:
+        nombre: { type: string }
+        cedula: { type: string }
+        email: { type: string, format: email }
+        especialidad: { type: string }
+        role: { type: string, enum: [ADMIN, TECNICO] }
+        password: { type: string, format: password }
+    TecnicoUpdate:
+      allOf: [{ $ref: "#/components/schemas/TecnicoCreate" }]
+    TicketCreate:
+      type: object
+      required: [titulo, clienteId, tecnicoId]
+      properties:
+        titulo: { type: string }
+        descripcion: { type: string }
+        prioridad: { type: string, enum: [BAJA,MEDIA,ALTA] }
+        estado: { type: string, enum: [ABIERTO,EN_PROCESO,CERRADO] }
+        clienteId: { type: integer }
+        tecnicoId: { type: integer }
+    TicketUpdate:
+      allOf: [{ $ref: "#/components/schemas/TicketCreate" }]
+
+paths:
+  /auth/login:
+    post:
+      summary: Login (obtiene JWT)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Login" }
+      responses:
+        "200": { description: OK }
+  /clientes:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Listar clientes
+      responses: { "200": { description: OK } }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Crear cliente
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ClienteCreate" } } }
+      responses: { "201": { description: Creado } }
+  /clientes/{id}:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Obtener cliente
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { "200": { description: OK }, "404": { description: No encontrado } }
+    put:
+      security: [{ bearerAuth: [] }]
+      summary: Actualizar cliente
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ClienteUpdate" } } } }
+      responses: { "200": { description: OK } }
+    delete:
+      security: [{ bearerAuth: [] }]
+      summary: Eliminar cliente
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { "204": { description: Sin contenido } }
+
+  /tecnicos:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Listar técnicos
+      responses: { "200": { description: OK } }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Crear técnico (ADMIN)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/TecnicoCreate" } } }
+      responses: { "201": { description: Creado } }
+  /tecnicos/{id}:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Obtener técnico
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { "200": { description: OK }, "404": { description: No encontrado } }
+    put:
+      security: [{ bearerAuth: [] }]
+      summary: Actualizar técnico (ADMIN)
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/TecnicoUpdate" } } } }
+      responses: { "200": { description: OK } }
+    delete:
+      security: [{ bearerAuth: [] }]
+      summary: Eliminar técnico (ADMIN)
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { "204": { description: Sin contenido } }
+
+  /tickets:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Listar tickets
+      parameters:
+        - { name: estado, in: query, schema: { type: string, enum: [ABIERTO,EN_PROCESO,CERRADO] } }
+        - { name: prioridad, in: query, schema: { type: string, enum: [BAJA,MEDIA,ALTA] } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 10 } }
+      responses: { "200": { description: OK } }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Crear ticket
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/TicketCreate" } } }
+      responses: { "201": { description: Creado } }
+  /tickets/{id}:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Obtener ticket
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { "200": { description: OK }, "404": { description: No encontrado } }
+    put:
+      security: [{ bearerAuth: [] }]
+      summary: Actualizar ticket
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/TicketUpdate" } } }
+      responses: { "200": { description: OK } }
+    delete:
+      security: [{ bearerAuth: [] }]
+      summary: Eliminar ticket
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { "204": { description: Sin contenido } }

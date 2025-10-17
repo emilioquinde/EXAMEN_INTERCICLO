@@ -1,0 +1,11 @@
+﻿import { Router } from "express";
+import * as ctrl from "../controllers/ticketController.js";
+import { createTicketRules, updateTicketRules, listTicketQueryRules } from "../validators/ticketValidator.js";
+import { runValidation } from "../middlewares/validate.js";
+const r = Router();
+r.get("/", listTicketQueryRules, runValidation, ctrl.list);
+r.get("/:id", ctrl.get);
+r.post("/", createTicketRules, runValidation, ctrl.create);
+r.put("/:id", updateTicketRules, runValidation, ctrl.update);
+r.delete("/:id", ctrl.remove);
+export default r;
